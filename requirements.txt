@@ -16,7 +16,7 @@ tqdm==4.67.1
 scikit-learn==1.5.2
 fastapi==0.115.5
 uvicorn==0.32.1
-onnx==1.17.0
+onnx==1.22.0
 lapx==0.5.10
 Pillow==11.0.0
 scipy==1.14.1

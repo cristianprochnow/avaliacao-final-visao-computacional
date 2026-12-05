@@ -20,7 +20,7 @@ onnx==1.17.0
 lapx==0.5.10
 Pillow==11.0.0
 scipy==1.14.1
-requests==2.32.3
+requests==2.33.0
 psutil==6.1.0
 py-cpuinfo==9.0.0
 ultralytics-thop==2.0.13

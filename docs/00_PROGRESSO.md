@@ -86,4 +86,15 @@ Resultado: com pendências. Imagens no dataset: 0. Vídeos brutos visíveis: 0. 
 Comando: `docker compose run --rm vc-app python src/06_generate_visuals_and_demo.py --config config.yaml`.
 
 Evidências geradas: 0. Pendências: 10.
+
+### 2026-12-05 17:17 — Script 01 — extração e pré-rotulagem
+
+Comando de referência: `docker compose run --rm vc-app python src/01_extract_and_prelabel.py --config config.yaml`.
+
+train: 320 frames, background 2 (0.6%), seleção poucos_negativos
+val: 70 frames, background 0 (0.0%), seleção poucos_negativos
+test: 72 frames, background 5 (6.9%), seleção test_principal/cruzamento_principal_fim_tarde.mp4:poucos_negativos:18;test_principal/cruzamento_principal_madrugada.mp4:ok:18;test_principal/cruzamento_principal_manha.mp4:poucos_negativos:18;test_principal/cruzamento_principal_meio_dia.mp4:ok:18
+
+Dataset: `/app/data/dataset_yolo`. Manifesto: `data/dataset_yolo/manifest.csv`.
+Os rótulos são pré-anotações do YOLO11s COCO. A conferência humana, com prioridade para `test/`, vem antes do treino.
 <!-- /LOG -->

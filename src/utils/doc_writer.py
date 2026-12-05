@@ -61,20 +61,31 @@ def prepare_cache_env() -> None:
             continue
 
 
-def prepare_yolo() -> None:
+def prepare_yolo() -> Path:
     prepare_cache_env()
     weights = Path(os.environ.get("YOLO_CONFIG_DIR", "/cache/ultralytics")) / "weights"
     try:
         weights.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         log(f"Não foi possível criar {weights}: {exc}")
-        return
+        return weights
     try:
         from ultralytics import settings
 
         settings.update({"weights_dir": str(weights), "runs_dir": str(project_root() / "runs")})
     except Exception as exc:  # biblioteca ainda importável; o diretório já existe
         log(f"Ajuste de settings do Ultralytics não aplicado: {exc}")
+    return weights
+
+
+def resolve_weights(name: str) -> Path:
+    """Caminho absoluto no volume de cache. O Ultralytics grava o download nesse arquivo."""
+    path = Path(name)
+    if path.is_file():
+        return path.resolve()
+    cached = prepare_yolo() / path.name
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    return cached
 
 
 def write_markdown(path: Path, content: str) -> None:

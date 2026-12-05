@@ -25,7 +25,7 @@ SRC_ROOT = Path(__file__).resolve().parents[1]
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from utils.doc_writer import append_progress, load_config, log, prepare_yolo, resolve_path
+from utils.doc_writer import append_progress, load_config, log, prepare_yolo, resolve_path, resolve_weights
 from utils.traffic_logic import COCO_VEHICLE_IDS, assert_taxonomy
 
 VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -336,22 +336,32 @@ def prelabel(records: list[dict], cfg: dict, mapping: dict[int, int]) -> None:
         raise SystemExit("CUDA indisponível no container. A pré-rotulagem exige a GPU.")
     prepare_yolo()
     extraction = cfg["extraction"]
-    weights = extraction["prelabel_model"]
-    log(f"Pré-rotulagem com {weights} em {len(records)} frames (device 0).")
-    model = YOLO(weights)
-    paths = [record["image_raw"] for record in records]
-    results = list(
-        model.predict(
-            source=paths,
-            conf=float(extraction["prelabel_conf"]),
-            iou=float(extraction["prelabel_iou"]),
-            imgsz=int(extraction["imgsz"]),
-            device=0,
-            classes=COCO_VEHICLE_IDS,
-            stream=True,
-            verbose=False,
+    weights = resolve_weights(extraction["prelabel_model"])
+    log(f"Pré-rotulagem com {weights.name} em {len(records)} frames (device 0).")
+    model = YOLO(str(weights))
+    # Uma lista com todos os frames abre cada JPEG ao mesmo tempo e estoura
+    # o limite de arquivos (Errno 24). Lotes de 64 ficam bem abaixo disso.
+    batch_size = 64
+    results = []
+    total = len(records)
+    for start in range(0, total, batch_size):
+        chunk = records[start : start + batch_size]
+        batch = list(
+            model.predict(
+                source=[record["image_raw"] for record in chunk],
+                conf=float(extraction["prelabel_conf"]),
+                iou=float(extraction["prelabel_iou"]),
+                imgsz=int(extraction["imgsz"]),
+                device=0,
+                classes=COCO_VEHICLE_IDS,
+                stream=True,
+                verbose=False,
+            )
         )
-    )
+        if len(batch) != len(chunk):
+            raise RuntimeError(f"YOLO devolveu {len(batch)} resultados para {len(chunk)} frames.")
+        results.extend(batch)
+        log(f"  pré-rotulagem {min(start + batch_size, total)}/{total}")
     if len(results) != len(records):
         raise RuntimeError(f"YOLO devolveu {len(results)} resultados para {len(records)} frames.")
     counts = {0: 0, 1: 0, 2: 0}

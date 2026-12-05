@@ -33,6 +33,7 @@ from utils.doc_writer import (
     now_stamp,
     prepare_yolo,
     resolve_path,
+    resolve_weights,
     write_markdown,
 )
 from utils.traffic_logic import CLASS_NAMES, COCO_VEHICLE_IDS, assert_taxonomy
@@ -467,7 +468,7 @@ def train_one(weights: str, cfg: dict, data_yaml: Path) -> dict:
     from ultralytics import YOLO
 
     train_cfg = cfg["training"]
-    model = YOLO(weights)
+    model = YOLO(str(resolve_weights(weights)))
     stem = Path(weights).stem
     args = filter_train_args(
         {
@@ -754,7 +755,7 @@ def main() -> None:
     for weights in train_cfg["zero_shot_models"]:
         name = Path(weights).stem + " COCO"
         try:
-            model = YOLO(weights)
+            model = YOLO(str(resolve_weights(weights)))
             samples = predict_samples(model, test_images, dataset, cfg, COCO_VEHICLE_IDS, mapping)
             metrics = evaluate_detections(samples)
             speed = benchmark(model, test_images, cfg)

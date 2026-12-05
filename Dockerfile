@@ -47,6 +47,10 @@ COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh \
     && mkdir -p /cache/ultralytics/weights /cache/torch /cache/matplotlib /cache/home /app/src
 
+# Ultralytics baixa os pesos com curl. Camada separada para não reinstalar o PyTorch.
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY config.yaml /app/config.yaml
 COPY configs /app/configs
 COPY src /app/src

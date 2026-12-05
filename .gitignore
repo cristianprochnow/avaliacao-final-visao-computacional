@@ -1,0 +1,37 @@
+# Vídeos brutos ficam só na máquina local (GitHub, limite de 100 MB, sem Git LFS).
+data/raw_videos/**/*.mp4
+data/raw_videos/**/*.MP4
+data/raw_videos/**/*.mov
+data/raw_videos/**/*.MOV
+data/raw_videos/**/*.avi
+data/raw_videos/**/*.mkv
+data/raw_videos/**/*.webm
+data/raw_videos/**/*.MPG
+data/raw_videos/**/*.mpeg
+
+# Frames intermediários da extração. O dataset curado está em data/dataset_yolo/.
+data/frames_raw/**
+!data/frames_raw/.gitkeep
+
+# Saídas brutas do Ultralytics. Gráficos finais vão para outputs/.
+runs/**
+!runs/.gitkeep
+
+# Pesos COCO baixados na raiz do projeto. O campeão versionado é models/best.*.
+/yolo11*.pt
+/yolo11*.onnx
+/yolov8*.pt
+/yolo26*.pt
+
+# Caches Python e temporários do demo.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+outputs/demo_video/_tmp/
+/tmp/
+
+.DS_Store
+*.swp
+.idea/

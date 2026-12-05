@@ -1,0 +1,26 @@
+# Dependências Python do projeto.
+# torch, torchvision e torchaudio NÃO entram aqui: vêm da imagem
+# pytorch/pytorch com CUDA e não podem ser substituídos por um wheel CPU.
+#
+# Versões fixadas para a disciplina. O diário em docs/00_PROGRESSO.md
+# registra as versões efetivas resolvidas dentro da imagem.
+
+opencv-python-headless==4.10.0.84
+ultralytics==8.3.49
+numpy==1.26.4
+pandas==2.2.3
+matplotlib==3.9.2
+seaborn==0.13.2
+PyYAML==6.0.2
+tqdm==4.67.1
+scikit-learn==1.5.2
+fastapi==0.115.5
+uvicorn==0.32.1
+onnx==1.17.0
+lapx==0.5.10
+Pillow==11.0.0
+scipy==1.14.1
+requests==2.32.3
+psutil==6.1.0
+py-cpuinfo==9.0.0
+ultralytics-thop==2.0.13

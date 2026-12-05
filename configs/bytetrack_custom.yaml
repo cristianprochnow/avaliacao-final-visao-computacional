@@ -1,0 +1,13 @@
+# ByteTrack com memória longa o bastante para o veículo reaparecer
+# depois de cruzar atrás do personagem parado (Jason).
+# 60 frames ~= 2 s a 30 FPS. As demais chaves seguem o padrão do Ultralytics
+# e são completadas em tempo de execução com o bytetrack.yaml da biblioteca,
+# para não quebrar se uma versão nova exigir um campo extra.
+
+tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.25
+track_buffer: 60
+match_thresh: 0.8
+fuse_score: True

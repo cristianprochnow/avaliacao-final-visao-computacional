@@ -1,0 +1,72 @@
+# Orquestração do monitoramento viário.
+# O código, os dados e os resultados vêm de bind mounts.
+# O volume vc_model_cache guarda pesos base e caches entre execuções.
+# O entrypoint da imagem reduz o processo ao UID:GID dono de config.yaml.
+
+name: semaforo-inteligente-vc
+
+x-vc-env: &vc-env
+  NVIDIA_VISIBLE_DEVICES: all
+  NVIDIA_DRIVER_CAPABILITIES: compute,utility,video
+  PYTHONUNBUFFERED: "1"
+  PYTHONPATH: /app/src
+  MPLBACKEND: Agg
+  YOLO_CONFIG_DIR: /cache/ultralytics
+  TORCH_HOME: /cache/torch
+  MPLCONFIGDIR: /cache/matplotlib
+  HOME: /cache/home
+  TZ: America/Sao_Paulo
+  HOST_UID: ${HOST_UID:-}
+  HOST_GID: ${HOST_GID:-}
+
+x-vc-volumes: &vc-volumes
+  - ./src:/app/src
+  - ./config.yaml:/app/config.yaml
+  - ./configs:/app/configs
+  - ./data:/app/data
+  - ./models:/app/models
+  - ./runs:/app/runs
+  - ./outputs:/app/outputs
+  - ./docs:/app/docs
+  - vc_model_cache:/cache
+
+x-vc-gpu: &vc-gpu
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+
+services:
+  vc-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: semaforo-inteligente-vc:latest
+    working_dir: /app
+    shm_size: "8gb"
+    environment: *vc-env
+    volumes: *vc-volumes
+    ports:
+      - "8080:8080"
+    <<: *vc-gpu
+
+  calibrator:
+    profiles: ["calibrator"]
+    image: semaforo-inteligente-vc:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    shm_size: "8gb"
+    environment: *vc-env
+    volumes: *vc-volumes
+    ports:
+      - "8080:8080"
+    command: ["python", "src/02_calibrate_rois.py", "--config", "config.yaml"]
+    <<: *vc-gpu
+
+volumes:
+  vc_model_cache:

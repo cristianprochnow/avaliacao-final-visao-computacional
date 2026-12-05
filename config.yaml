@@ -1,0 +1,161 @@
+# Parâmetros globais do monitoramento viário.
+# Os scripts leem somente este arquivo (e configs/bytetrack_custom.yaml).
+# Seed fixa: o mesmo valor entra no NumPy, no PyTorch e no Ultralytics.
+
+seed: 42
+
+paths:
+  raw_videos: data/raw_videos
+  frames_raw: data/frames_raw
+  dataset: data/dataset_yolo
+  models: models
+  runs: runs
+  outputs: outputs
+  docs: docs
+  champion_weights: models/best.pt
+  bytetrack: configs/bytetrack_custom.yaml
+
+classes:
+  names:
+    0: carro
+    1: moto
+    2: pesado
+  # person (COCO 0) fica de fora: não rotula o Jason nem pedestres.
+  coco_vehicle_ids: [2, 3, 5, 7]
+  coco_to_local:
+    2: 0
+    3: 1
+    5: 2
+    7: 2
+
+extraction:
+  fps:
+    train: 0.75
+    val: 0.75
+    test: 0.75
+  test_frames_per_video: 18
+  jpeg_quality: 88
+  train_target_frames: 320
+  val_target_frames: 70
+  negative_ratio_min: 0.10
+  negative_ratio_max: 0.15
+  prelabel_model: yolo11s.pt
+  prelabel_conf: 0.25
+  prelabel_iou: 0.45
+  imgsz: 640
+
+# Coordenadas normalizadas em [0.0, 1.0]. 1.0 é a última coluna ou linha.
+# Turno ausente ou {} herda default. Chave presente substitui só aquela forma.
+# O script 02 reescreve apenas o bloco entre os marcadores.
+# BEGIN ROIS (managed by 02_calibrate_rois.py)
+rois:
+  default:
+    static_mask_polygon: []
+    roi_via_a: []
+    roi_via_b: []
+    traffic_light_rois: []
+  manha: {}
+  meio_dia: {}
+  fim_tarde: {}
+  madrugada: {}
+# END ROIS
+
+signal:
+  night_shifts: [madrugada]
+  min_color_ratio: 0.08
+  smooth_window: 7
+  hysteresis_frames: 4
+  infer_opposing_via: true
+  via_a_light_indices: [0]
+  via_b_light_indices: [1]
+  hsv:
+    day:
+      s_min: 80
+      v_min: 80
+      green_h: [35, 85]
+      yellow_h: [18, 34]
+      red_h: [[0, 10], [170, 179]]
+    night:
+      s_min: 60
+      v_min: 70
+      green_h: [35, 85]
+      yellow_h: [15, 34]
+      red_h: [[0, 12], [168, 179]]
+
+ucp:
+  moto: 0.5
+  carro: 1.0
+  pesado: 2.5
+
+adaptive:
+  t_min_s: 10
+  t_max_s: 60
+  night_ucp_per_cycle_threshold: 4.0
+  night_mode_shift: madrugada
+
+tracking:
+  conf: 0.25
+  iou: 0.5
+  imgsz: 640
+  mask_intersection_threshold: 0.5
+  low_conf_min: 0.25
+  low_conf_max: 0.45
+  ephemeral_max_frames: 2
+  hard_min_conf: 0.50
+  hard_min_track_frames: 5
+  hard_max_area_fraction: 0.004
+  hard_mask_margin_px: 48
+
+training:
+  zero_shot_models: [yolo11n.pt, yolo11s.pt]
+  finetune_models: [yolo11n.pt, yolo11s.pt]
+  device: 0
+  imgsz: 640
+  optimizer: AdamW
+  lr0: 0.0005
+  lrf: 0.01
+  cos_lr: true
+  warmup_epochs: 3.0
+  weight_decay: 0.0005
+  epochs: 100
+  patience: 15
+  amp: true
+  batch: 16
+  workers: 4
+  seed: 42
+  deterministic: true
+  mosaic: 1.0
+  fliplr: 0.5
+  flipud: 0.0
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.5
+  shear: 0.0
+  perspective: 0.0
+  mixup: 0.0
+  copy_paste: 0.0
+  close_mosaic: 10
+  cache: false
+  conf_eval: 0.001
+  nms_iou: 0.7
+  warmup_iters: 10
+  benchmark_images: 50
+
+demo:
+  duration_s: 52
+  fps: 10
+  crf: 24
+  max_size_mb: 45
+  panel_w: 960
+  panel_h: 540
+
+calibrator:
+  host: 0.0.0.0
+  port: 8080
+
+heatmap:
+  reference_shift: manha
+  sigma: 18

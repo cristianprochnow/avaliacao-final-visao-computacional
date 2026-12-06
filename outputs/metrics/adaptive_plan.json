@@ -1,0 +1,69 @@
+{
+  "assumptions": [
+    "Verde ocioso medido: via verde, fila da pr\u00f3pria via vazia e fila da via conflitante com ao menos um ve\u00edculo.",
+    "A estimativa adaptativa trata esse verde ocioso como a cauda do verde e remove a cauda primeiro quando o split encurta a fase.",
+    "Alongar o verde n\u00e3o acrescenta ociosidade nessa estimativa.",
+    "A espera estimada \u00e9 UCP m\u00e9dio do ciclo vezes o tempo em que a via n\u00e3o est\u00e1 verde. A soma dos tempos de vermelho permanece; muda o peso.",
+    "Fila residual \u00e9 a contagem instant\u00e2nea na ROI no primeiro frame da transi\u00e7\u00e3o amarelo para vermelho.",
+    "UCP do plano \u00e9 a m\u00e9dia, nos ciclos, dos ve\u00edculos \u00fanicos daquele ciclo. O mix do turno usa ve\u00edculos \u00fanicos no v\u00eddeo inteiro.",
+    "Na madrugada, demanda m\u00e9dia total por ciclo abaixo do limiar recomenda modo noturno sob demanda, sem substituir os n\u00fameros do split proporcional."
+  ],
+  "shifts": [
+    {
+      "shift": "fim_tarde",
+      "video": "cruzamento_principal_fim_tarde.mp4",
+      "cycles_used": 0,
+      "note": "nenhum ciclo semaf\u00f3rico identificado",
+      "night_mode": false
+    },
+    {
+      "shift": "madrugada",
+      "video": "cruzamento_principal_madrugada.mp4",
+      "cycles_used": 8,
+      "cycles_closed": 8,
+      "note": "ciclos fechados pelo pr\u00f3ximo verde da via A",
+      "t_cycle_s": 30.980950000000004,
+      "t_green_a_s": 18.161893750000004,
+      "t_green_b_s": 0.37120416666666634,
+      "t_trans_s": 12.447852083333334,
+      "t_green_total_s": 18.53309791666667,
+      "ucp_cycle_mean_a": 33.0,
+      "ucp_cycle_mean_b": 18.5625,
+      "idle_a_s": 25.175149999999938,
+      "idle_b_s": 0.01668333333333294,
+      "idle_a_adapt_s": 0.6673333333333282,
+      "idle_b_adapt_s": 0.01668333333333294,
+      "idle_reduction_pct": 97.28476821192055,
+      "wait_fixed": 991.2222632812501,
+      "wait_adapt": 1082.1887795468751,
+      "wait_reduction_pct": -9.1772067310613,
+      "residual_a_mean": 0.5,
+      "residual_b_mean": 1.0,
+      "night_mode": false,
+      "greens": {
+        "raw_unclipped": 11.861182666666668,
+        "t_green_a_formula": 11.861182666666668,
+        "t_green_b_formula": 6.671915250000001,
+        "t_green_a": 11.861182666666668,
+        "t_green_b": 6.671915250000001,
+        "bounds_adjusted": false,
+        "limits_infeasible": true
+      },
+      "formula": "T_verde_total=18.533s; UCP_A=33.000; UCP_B=18.562; bruto=11.861; clip_A=11.861; complemento_B=6.672; fact\u00edvel_A=11.861; fact\u00edvel_B=6.672"
+    },
+    {
+      "shift": "manha",
+      "video": "cruzamento_principal_manha.mp4",
+      "cycles_used": 0,
+      "note": "nenhum ciclo semaf\u00f3rico identificado",
+      "night_mode": false
+    },
+    {
+      "shift": "meio_dia",
+      "video": "cruzamento_principal_meio_dia.mp4",
+      "cycles_used": 0,
+      "note": "nenhum ciclo semaf\u00f3rico identificado",
+      "night_mode": false
+    }
+  ]
+}

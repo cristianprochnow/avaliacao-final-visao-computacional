@@ -17,6 +17,8 @@ import sys
 from pathlib import Path
 
 import yaml
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 SRC_ROOT = Path(__file__).resolve().parents[1]
 if str(SRC_ROOT) not in sys.path:
@@ -88,9 +90,9 @@ def splice_rois(text: str, rois_mapping: dict) -> str:
 def write_rois(config_path: Path, rois_mapping: dict) -> None:
     original = config_path.read_text(encoding="utf-8")
     updated = splice_rois(original, rois_mapping)
-    temporary = config_path.with_suffix(config_path.suffix + ".tmp")
-    temporary.write_text(updated, encoding="utf-8")
-    temporary.replace(config_path)
+    # config.yaml entra no container como bind de um arquivo. rename() por cima
+    # desse mount falha ou não chega ao host. Escrever no próprio inode funciona.
+    config_path.write_text(updated, encoding="utf-8")
 
 
 def validate_shapes(shapes: dict) -> dict:
@@ -167,11 +169,8 @@ def preview(cfg: dict) -> None:
     )
 
 
-def serve(cfg: dict, config_path: Path, host: str, port: int) -> None:
+def create_app(cfg: dict, config_path: Path) -> FastAPI:
     import cv2
-    import uvicorn
-    from fastapi import FastAPI, HTTPException, Request
-    from fastapi.responses import HTMLResponse, JSONResponse, Response
 
     raw_root = resolve_path(cfg["paths"]["raw_videos"])
     frame_cache: dict[str, bytes] = {}
@@ -248,9 +247,15 @@ def serve(cfg: dict, config_path: Path, host: str, port: int) -> None:
         log(f"Turno {turn} voltou a herdar default")
         return JSONResponse({"ok": True, "rois": snapshot(), "turn": turn})
 
+    return app
+
+
+def serve(cfg: dict, config_path: Path, host: str, port: int) -> None:
+    import uvicorn
+
     log(f"Calibrador em http://{host}:{port}  (no host: http://localhost:{port})")
     log("Encerre com Ctrl+C. As ROIs são gravadas em config.yaml ao clicar em Salvar.")
-    uvicorn.run(app, host=host, port=port, log_level="info")
+    uvicorn.run(create_app(cfg, config_path), host=host, port=port, log_level="info")
 
 
 HTML_PAGE = """<!DOCTYPE html>
@@ -277,7 +282,9 @@ HTML_PAGE = """<!DOCTYPE html>
   button.primary { background: #1f3b2c; border-color: #3dd68c; }
   .hint { color: #aeb6c2; font-size: 13px; line-height: 1.45; }
   .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
-  #status { min-height: 2.4em; font-size: 13px; }
+  #status { min-height: 2.4em; font-size: 14px; padding: 8px; border-radius: 6px; }
+  #status.error { background: #3a1d1d; color: #ffb4b4; }
+  #status.ok { background: #1a3326; color: #b6f0d0; }
   ul { padding-left: 18px; margin: 8px 0; font-size: 12px; color: #c5cad3; }
 </style>
 </head>
@@ -349,7 +356,17 @@ function resolved(turn) {
   KEYS.forEach((key) => { if (Object.prototype.hasOwnProperty.call(over, key)) out[key] = clone(over[key] || []); });
   return out;
 }
-function setStatus(text) { document.getElementById("status").textContent = text; }
+function setStatus(text, kind) {
+  const el = document.getElementById("status");
+  el.textContent = text;
+  el.className = kind === "error" ? "error" : (kind === "ok" ? "ok" : "hint");
+}
+function errorText(payload) {
+  const detail = payload && payload.detail;
+  if (!detail) return "Falha ao salvar";
+  if (typeof detail === "string") return detail;
+  return JSON.stringify(detail);
+}
 function pointFromEvent(ev) {
   const rect = canvas.getBoundingClientRect();
   const px = (ev.clientX - rect.left) * (canvas.width / rect.width);
@@ -510,16 +527,16 @@ document.getElementById("save").onclick = async () => {
   const body = Object.assign({turn: state.turn}, state.working);
   const response = await fetch("/api/rois", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   const payload = await response.json();
-  if (!response.ok) { setStatus(payload.detail || "Falha ao salvar"); return; }
+  if (!response.ok) { setStatus(errorText(payload), "error"); return; }
   state.rois = payload.rois;
   state.inherits = false;
-  setStatus("Salvo em config.yaml para o turno " + state.turn + ".");
+  setStatus("Salvo em config.yaml para o turno " + state.turn + ".", "ok");
 };
 document.getElementById("inherit").onclick = async () => {
   if (state.turn === "default") { setStatus("O turno default é a base. Não há o que herdar."); return; }
   const response = await fetch("/api/inherit", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({turn: state.turn})});
   const payload = await response.json();
-  if (!response.ok) { setStatus(payload.detail || "Falha ao herdar"); return; }
+  if (!response.ok) { setStatus(errorText(payload), "error"); return; }
   state.rois = payload.rois;
   loadTurn(state.turn);
   setStatus("Turno " + state.turn + " herda o default.");
@@ -653,6 +670,67 @@ signal:
             "traffic_light_rois": [[0.2, 0.2, 0.1, 0.4]],
         }
     )
+    import asyncio
+    import json
+
+    real_cfg, real_path = load_config("config.yaml")
+    original = real_path.read_text(encoding="utf-8")
+    temporary = Path("/tmp/vc_roi_save.yaml")
+    temporary.write_text(original, encoding="utf-8")
+    app = create_app(real_cfg, temporary)
+    payload = json.dumps(
+        {
+            "turn": "default",
+            "static_mask_polygon": [[0.1, 0.2], [0.4, 0.2], [0.25, 0.55]],
+            "roi_via_a": [],
+            "roi_via_b": [],
+            "traffic_light_rois": [],
+        }
+    ).encode()
+
+    async def post_rois() -> tuple[int, bytes]:
+        sent = False
+
+        async def receive():
+            nonlocal sent
+            if sent:
+                return {"type": "http.disconnect"}
+            sent = True
+            return {"type": "http.request", "body": payload, "more_body": False}
+
+        messages = []
+
+        async def send(message):
+            messages.append(message)
+
+        await app(
+            {
+                "type": "http",
+                "asgi": {"version": "3.0"},
+                "http_version": "1.1",
+                "method": "POST",
+                "scheme": "http",
+                "path": "/api/rois",
+                "raw_path": b"/api/rois",
+                "query_string": b"",
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(payload)).encode()),
+                ],
+                "client": ("test", 123),
+                "server": ("test", 80),
+            },
+            receive,
+            send,
+        )
+        status = next(message["status"] for message in messages if message["type"] == "http.response.start")
+        body = b"".join(message.get("body", b"") for message in messages if message["type"] == "http.response.body")
+        return status, body
+
+    status, body = asyncio.run(post_rois())
+    assert status == 200, body.decode()
+    assert "0.25" in temporary.read_text(encoding="utf-8")
+    assert real_path.read_text(encoding="utf-8") == original
     log("self-test 02 ok")
 
 

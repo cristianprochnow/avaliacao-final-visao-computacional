@@ -46,6 +46,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Zero-shot COCO remapeado e fine-tuning YOLO11 na GPU.")
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--self-test", action="store_true", help="Testa o cálculo de mAP/F1 com caixas sintéticas")
+    parser.add_argument(
+        "--skip-train",
+        action="store_true",
+        help="Não retreina. Avalia runs/detect/finetune_*/weights/best.pt e copia o campeão para models/",
+    )
     return parser.parse_args()
 
 
@@ -391,6 +396,13 @@ def best_epoch(results_csv: Path) -> dict | None:
     return cleaned
 
 
+def _as_list(value) -> list:
+    """Numpy arrays must not be used as booleans: `array or []` raises."""
+    if value is None:
+        return []
+    return list(value)
+
+
 def native_metrics(metrics) -> dict:
     box = getattr(metrics, "box", None)
     if box is None:
@@ -402,10 +414,10 @@ def native_metrics(metrics) -> dict:
         "recall_macro": float(getattr(box, "mr", 0.0)),
     }
     per_class = {}
-    names = list(getattr(box, "ap_class_index", []) or [])
-    precisions = list(getattr(box, "p", []) or [])
-    recalls = list(getattr(box, "r", []) or [])
-    f1_values = list(getattr(box, "f1", []) or [])
+    names = _as_list(getattr(box, "ap_class_index", None))
+    precisions = _as_list(getattr(box, "p", None))
+    recalls = _as_list(getattr(box, "r", None))
+    f1_values = _as_list(getattr(box, "f1", None))
     for index, class_id in enumerate(names):
         class_name = CLASS_NAMES.get(int(class_id), str(class_id))
         per_class[class_name] = {
@@ -770,8 +782,24 @@ def main() -> None:
     trained = []
     for weights in train_cfg["finetune_models"]:
         name = Path(weights).stem + " fine-tuned"
+        stem = Path(weights).stem
+        existing = resolve_path(cfg["paths"]["runs"]) / "detect" / f"finetune_{stem}" / "weights" / "best.pt"
         try:
-            trained_info = train_one(weights, cfg, data_yaml)
+            if args.skip_train:
+                if not existing.is_file():
+                    raise FileNotFoundError(f"Peso do treino ausente: {existing}")
+                save_dir = existing.parents[1]
+                epoch_row = best_epoch(save_dir / "results.csv") or {}
+                trained_info = {
+                    "best_pt": existing,
+                    "save_dir": save_dir,
+                    "seconds": epoch_row.get("time"),
+                    "peak_vram_mb": None,
+                    "args": {},
+                }
+                log(f"Reaproveitando treino já concluído: {existing}")
+            else:
+                trained_info = train_one(weights, cfg, data_yaml)
             model = YOLO(str(trained_info["best_pt"]))
             samples = predict_samples(model, test_images, dataset, cfg, [0, 1, 2], None)
             metrics = evaluate_detections(samples)
@@ -830,9 +858,11 @@ def main() -> None:
                 opset=12,
                 dynamic=False,
             )
-            exported_path = Path(str(exported))
-            shutil.copy2(exported_path, models_dir / "best.onnx")
-            payload["onnx"] = True
+            exported_path = Path(str(exported)).resolve()
+            dest_onnx = (models_dir / "best.onnx").resolve()
+            if exported_path != dest_onnx:
+                shutil.copy2(exported_path, dest_onnx)
+            payload["onnx"] = dest_onnx.is_file()
         except Exception as exc:
             payload["errors"].append(f"export ONNX: {exc}")
             log(traceback.format_exc())

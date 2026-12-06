@@ -1,0 +1,407 @@
+{
+  "generated_at": "2026-12-06 18:49",
+  "device": {
+    "available": true,
+    "name": "NVIDIA GeForce RTX 3060",
+    "vram_gb": 11.63067626953125,
+    "cuda": "12.4",
+    "torch": "2.5.1+cu124"
+  },
+  "models": [
+    {
+      "name": "yolo11n COCO",
+      "weights": "yolo11n.pt",
+      "role": "zero-shot",
+      "metrics": {
+        "map50": 0.7123852944874353,
+        "map5095": 0.5660930187929842,
+        "precision_macro": 0.6674284578696343,
+        "recall_macro": 0.6988740220808657,
+        "f1_macro": 0.6826130793032716,
+        "precision_micro": 0.723342939481268,
+        "recall_micro": 0.742603550295858,
+        "f1_micro": 0.7328467153284671,
+        "f1_threshold": 0.1942330002784729,
+        "sklearn_f1_micro": 0.7328467153284671,
+        "per_class": {
+          "carro": {
+            "gt": 291,
+            "predictions": 10384,
+            "precision": 0.7466216216216216,
+            "recall": 0.7594501718213058,
+            "f1": 0.7529812606473595,
+            "ap50": 0.8251811854103874,
+            "ap5095": 0.6196310955983808
+          },
+          "moto": {
+            "gt": 0,
+            "predictions": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "ap50": null,
+            "ap5095": null
+          },
+          "pesado": {
+            "gt": 47,
+            "predictions": 1842,
+            "precision": 0.5882352941176471,
+            "recall": 0.6382978723404256,
+            "f1": 0.6122448979591838,
+            "ap50": 0.5995894035644831,
+            "ap5095": 0.5125549419875878
+          }
+        },
+        "classes_in_map": [
+          "carro",
+          "pesado"
+        ]
+      },
+      "benchmark": {
+        "frames": 50,
+        "seconds": 0.6081360570096876,
+        "fps": 82.21844342836508,
+        "latency_ms": 12.162721140193753,
+        "peak_vram_mb": 58.32470703125
+      }
+    },
+    {
+      "name": "yolo11s COCO",
+      "weights": "yolo11s.pt",
+      "role": "zero-shot",
+      "metrics": {
+        "map50": 0.9951505395497682,
+        "map5095": 0.9929636229644936,
+        "precision_macro": 0.9697813531353134,
+        "recall_macro": 1.0,
+        "f1_macro": 0.9846358320042531,
+        "precision_micro": 0.9629629629629629,
+        "recall_micro": 1.0,
+        "f1_micro": 0.9811320754716981,
+        "f1_threshold": 0.25072604417800903,
+        "sklearn_f1_micro": 0.9811320754716981,
+        "per_class": {
+          "carro": {
+            "gt": 291,
+            "predictions": 7476,
+            "precision": 0.9603960396039604,
+            "recall": 1.0,
+            "f1": 0.9797979797979798,
+            "ap50": 0.9917449734889751,
+            "ap5095": 0.987371140318426
+          },
+          "moto": {
+            "gt": 0,
+            "predictions": 14,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "ap50": null,
+            "ap5095": null
+          },
+          "pesado": {
+            "gt": 47,
+            "predictions": 854,
+            "precision": 0.9791666666666666,
+            "recall": 1.0,
+            "f1": 0.9894736842105264,
+            "ap50": 0.9985561056105613,
+            "ap5095": 0.9985561056105612
+          }
+        },
+        "classes_in_map": [
+          "carro",
+          "pesado"
+        ]
+      },
+      "benchmark": {
+        "frames": 50,
+        "seconds": 0.609039793984266,
+        "fps": 82.09644179882883,
+        "latency_ms": 12.18079587968532,
+        "peak_vram_mb": 94.84228515625
+      }
+    },
+    {
+      "name": "yolo11n fine-tuned",
+      "weights": "yolo11n.pt",
+      "role": "fine-tuned",
+      "metrics": {
+        "map50": 0.6521872393403988,
+        "map5095": 0.5078129120676016,
+        "precision_macro": 0.7067081213491615,
+        "recall_macro": 0.6009358777509688,
+        "f1_macro": 0.6317058468957204,
+        "precision_micro": 0.8049792531120332,
+        "recall_micro": 0.5739644970414202,
+        "f1_micro": 0.6701208981001728,
+        "f1_threshold": 0.6622271537780762,
+        "sklearn_f1_micro": 0.6701208981001727,
+        "per_class": {
+          "carro": {
+            "gt": 291,
+            "predictions": 3513,
+            "precision": 0.8961748633879781,
+            "recall": 0.563573883161512,
+            "f1": 0.6919831223628693,
+            "ap50": 0.7899299015757337,
+            "ap5095": 0.5981369866651749
+          },
+          "moto": {
+            "gt": 0,
+            "predictions": 2,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "ap50": null,
+            "ap5095": null
+          },
+          "pesado": {
+            "gt": 47,
+            "predictions": 1140,
+            "precision": 0.5172413793103449,
+            "recall": 0.6382978723404256,
+            "f1": 0.5714285714285714,
+            "ap50": 0.5144445771050639,
+            "ap5095": 0.4174888374700284
+          }
+        },
+        "classes_in_map": [
+          "carro",
+          "pesado"
+        ]
+      },
+      "benchmark": {
+        "frames": 50,
+        "seconds": 0.6212316919991281,
+        "fps": 80.48526925453471,
+        "latency_ms": 12.424633839982562,
+        "peak_vram_mb": 93.31494140625
+      },
+      "train_seconds": 217.593,
+      "peak_vram_mb": null,
+      "best_pt": "/app/runs/detect/finetune_yolo11n/weights/best.pt",
+      "best_epoch": 79.0,
+      "best_epoch_metrics": {
+        "epoch": 79.0,
+        "time": 217.593,
+        "train/box_loss": 0.57833,
+        "train/cls_loss": 0.52424,
+        "train/dfl_loss": 0.83568,
+        "metrics/precision(B)": 0.4369,
+        "metrics/recall(B)": 0.69178,
+        "metrics/mAP50(B)": 0.54582,
+        "metrics/mAP50-95(B)": 0.42837,
+        "val/box_loss": 0.83853,
+        "val/cls_loss": 0.86215,
+        "val/dfl_loss": 0.92893,
+        "lr/pg0": 6.1798e-05,
+        "lr/pg1": 6.1798e-05,
+        "lr/pg2": 6.1798e-05
+      },
+      "ultralytics_native": {
+        "map50": 0.6741207507256426,
+        "map5095": 0.5280333418404726,
+        "precision_macro": 0.7002571871569625,
+        "recall_macro": 0.609114497694407,
+        "per_class": {
+          "carro": {
+            "precision": 0.8638003090624663,
+            "recall": 0.5773195876288659,
+            "f1": 0.6920851476224426
+          },
+          "pesado": {
+            "precision": 0.5367140652514588,
+            "recall": 0.6409094077599481,
+            "f1": 0.5842021691655167
+          }
+        },
+        "confusion_matrix": [
+          [
+            206.0,
+            0.0,
+            11.0,
+            151.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            18.0,
+            0.0,
+            27.0,
+            56.0
+          ],
+          [
+            67.0,
+            0.0,
+            9.0,
+            0.0
+          ]
+        ]
+      },
+      "plots": [
+        "yolo11n__results.png",
+        "yolo11n__results.csv",
+        "yolo11n__confusion_matrix.png",
+        "yolo11n__confusion_matrix_normalized.png",
+        "yolo11n__PR_curve.png",
+        "yolo11n__F1_curve.png",
+        "yolo11n__P_curve.png",
+        "yolo11n__R_curve.png",
+        "yolo11n_val__confusion_matrix.png",
+        "yolo11n_val__confusion_matrix_normalized.png",
+        "yolo11n_val__PR_curve.png",
+        "yolo11n_val__F1_curve.png",
+        "yolo11n_val__P_curve.png",
+        "yolo11n_val__R_curve.png"
+      ]
+    },
+    {
+      "name": "yolo11s fine-tuned",
+      "weights": "yolo11s.pt",
+      "role": "fine-tuned",
+      "metrics": {
+        "map50": 0.7024682848014182,
+        "map5095": 0.5765822521114717,
+        "precision_macro": 0.6477689996661845,
+        "recall_macro": 0.6720406521898077,
+        "f1_macro": 0.6266015037593985,
+        "precision_micro": 0.7627118644067796,
+        "recall_micro": 0.665680473372781,
+        "f1_micro": 0.7109004739336493,
+        "f1_threshold": 0.5718058347702026,
+        "sklearn_f1_micro": 0.7109004739336493,
+        "per_class": {
+          "carro": {
+            "gt": 291,
+            "predictions": 2175,
+            "precision": 0.9234449760765551,
+            "recall": 0.6632302405498282,
+            "f1": 0.772,
+            "ap50": 0.8260938588708311,
+            "ap5095": 0.6761178249788772
+          },
+          "moto": {
+            "gt": 0,
+            "predictions": 19,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "ap50": null,
+            "ap5095": null
+          },
+          "pesado": {
+            "gt": 47,
+            "predictions": 1116,
+            "precision": 0.37209302325581395,
+            "recall": 0.6808510638297872,
+            "f1": 0.481203007518797,
+            "ap50": 0.5788427107320053,
+            "ap5095": 0.4770466792440663
+          }
+        },
+        "classes_in_map": [
+          "carro",
+          "pesado"
+        ]
+      },
+      "benchmark": {
+        "frames": 50,
+        "seconds": 0.6211366369971074,
+        "fps": 80.49758623436801,
+        "latency_ms": 12.422732739942148,
+        "peak_vram_mb": 142.2744140625
+      },
+      "train_seconds": 167.442,
+      "peak_vram_mb": null,
+      "best_pt": "/app/runs/detect/finetune_yolo11s/weights/best.pt",
+      "best_epoch": 28.0,
+      "best_epoch_metrics": {
+        "epoch": 28.0,
+        "time": 167.442,
+        "train/box_loss": 0.55963,
+        "train/cls_loss": 0.50273,
+        "train/dfl_loss": 0.83497,
+        "metrics/precision(B)": 0.53035,
+        "metrics/recall(B)": 0.59237,
+        "metrics/mAP50(B)": 0.57032,
+        "metrics/mAP50-95(B)": 0.45914,
+        "val/box_loss": 0.68851,
+        "val/cls_loss": 0.76787,
+        "val/dfl_loss": 0.88683,
+        "lr/pg0": 0.000416175,
+        "lr/pg1": 0.000416175,
+        "lr/pg2": 0.000416175
+      },
+      "ultralytics_native": {
+        "map50": 0.722742722728932,
+        "map5095": 0.5919282393983012,
+        "precision_macro": 0.6560534563453924,
+        "recall_macro": 0.6556592272481371,
+        "per_class": {
+          "carro": {
+            "precision": 0.926706420389401,
+            "recall": 0.6517439864111678,
+            "f1": 0.7652762912984211
+          },
+          "pesado": {
+            "precision": 0.3854004923013838,
+            "recall": 0.6595744680851063,
+            "f1": 0.48651945615119013
+          }
+        },
+        "confusion_matrix": [
+          [
+            215.0,
+            0.0,
+            10.0,
+            91.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            18.0,
+            0.0,
+            29.0,
+            99.0
+          ],
+          [
+            58.0,
+            0.0,
+            8.0,
+            0.0
+          ]
+        ]
+      },
+      "plots": [
+        "yolo11s__results.png",
+        "yolo11s__results.csv",
+        "yolo11s__confusion_matrix.png",
+        "yolo11s__confusion_matrix_normalized.png",
+        "yolo11s__PR_curve.png",
+        "yolo11s__F1_curve.png",
+        "yolo11s__P_curve.png",
+        "yolo11s__R_curve.png",
+        "yolo11s_val__confusion_matrix.png",
+        "yolo11s_val__confusion_matrix_normalized.png",
+        "yolo11s_val__PR_curve.png",
+        "yolo11s_val__F1_curve.png",
+        "yolo11s_val__P_curve.png",
+        "yolo11s_val__R_curve.png"
+      ]
+    }
+  ],
+  "errors": [
+    "export ONNX: PosixPath('/app/models/best.onnx') and PosixPath('/app/models/best.onnx') are the same file"
+  ],
+  "champion": "yolo11s fine-tuned",
+  "onnx": false
+}

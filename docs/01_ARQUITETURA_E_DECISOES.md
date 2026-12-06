@@ -132,6 +132,10 @@ A espera estimada é o UCP médio vezes o tempo em que a via não está verde. A
 
 Na madrugada, se a UCP média do ciclo fica abaixo de 4, o relatório recomenda modo noturno sob demanda: abrir a via quando houver veículo na ROI, em vez de manter o ciclo fixo. Os segundos do split proporcional continuam na tabela.
 
-## O que este documento não contém
+## O que a execução de 2026-12-06 mostrou
 
-Não há mAP, FPS nem tempo de verde medido aqui. Esses números nascem nos scripts 04, 05 e 06, a partir dos vídeos, e ficam em `docs/03` e `docs/04`.
+Os números medidos estão em `docs/03` e `docs/04`. Dois fatos mudam a leitura do desenho acima.
+
+O ground truth é pré-rótulo do YOLO11s COCO, sem revisão caixa a caixa. O mAP zero-shot desse mesmo peso fica alto por construção (0,993 no mAP@0.5:0.95). O campeão usado na rua virtual é o YOLO11s fine-tuned, melhor dos dois modelos treinados.
+
+A leitura HSV fechou ciclo só na madrugada. De dia a lente calibrada não sustentou verde: manhã e meio-dia ficaram desconhecidos, e o fim de tarde oscilou entre amarelo e vermelho. A contagem por ROI e a máscara do Jason rodaram nos quatro turnos. O plano proporcional numérico existe só para a madrugada, com verde proposto de 11,86 s na via A e 6,67 s na via B.

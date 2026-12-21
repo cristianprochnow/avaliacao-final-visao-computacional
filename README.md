@@ -77,10 +77,11 @@ O zero-shot não chama `val()` em cima do `data.yaml` local. Os ids do COCO não
 | --- | --- |
 | `data/dataset_yolo/`, `models/`, `outputs/`, `docs/`, `src/`, `config.yaml` | `data/raw_videos/*.mp4`, `data/frames_raw/`, `runs/`, pesos `yolo11*.pt` baixados na raiz |
 
-O GitHub rejeita arquivo acima de 100 MB sem Git LFS. O JPEG sai com qualidade 88 e o demo é H.264 abaixo de 45 MB. O `best.pt` do YOLO11s fica bem abaixo desse teto.
+O projeto usa [Git LFS](https://git-lfs.com/) para versionar arquivos maiores (configurado em `.gitattributes`, como `outputs/metrics/detections.csv`). Os demais artefatos ficam abaixo do teto de 100 MB do GitHub: o JPEG sai com qualidade 88, o demo é H.264 abaixo de 45 MB e o `best.pt` do YOLO11s fica bem abaixo desse limite.
 
 ## Pré-requisitos
 
+- [Git LFS](https://git-lfs.com/) (para baixar os arquivos grandes versionados no repositório)
 - Docker e Docker Compose v2
 - Driver NVIDIA e NVIDIA Container Toolkit (CUDA 12.x)
 
@@ -89,6 +90,13 @@ Não instale Python, venv nem ffmpeg no host. A imagem já traz PyTorch, cuDNN, 
 Hardware de referência deste projeto: RTX 3060 12 GB, Ryzen 5 5600, 32 GB de RAM. O treino usa batch 16, imgsz 640, workers 4 e AMP. O `shm_size` de 8 GB evita o `Bus error` do DataLoader.
 
 ## Como rodar
+
+Se clonou o repositório antes de instalar o Git LFS, baixe os arquivos grandes primeiro:
+
+```bash
+git lfs install
+git lfs pull
+```
 
 Na raiz do repositório:
 
